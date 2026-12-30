@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your paragraph, baby</title>
+<title>Your paragraph, babygirl</title>
 <meta name="claude:search" content="A small romantic website: a love letter sent before the year ends. The flowers printed on a dress grow out of a garden photo and across the page. The reader pulls petals off a golden flower for reasons they are adored, watches petals gather into a portrait, and is asked a playful yes or no question, writes a reply back, and taps the night sky for fireworks while fireflies count down to the new year. Also: love note, sweetheart page, new year love message.">
 <style>
 /* colours come off the dress and the garden: cream satin, cobalt leaves, gold petals, and the dusk after */
@@ -267,6 +267,21 @@ h1 {
   color: var(--ink);
 }
 .still #play {
+  display: inline-flex;
+}
+#follow {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  right: 12px;
+  min-height: 46px;
+  padding: 12px 18px;
+  font-size: 16px;
+  background: var(--gold);
+  color: var(--ink);
+}
+.still.past #follow {
   display: inline-flex;
 }
 .pop {
@@ -709,6 +724,102 @@ h1 {
     rotate 0.5s,
     opacity 0.3s;
 }
+.ask .no {
+  position: relative;
+}
+.no.quit::after {
+  content: '';
+  position: absolute;
+  right: calc(100% + 2px);
+  bottom: 3px;
+  width: 26px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0000 6px, #8a5a08 6px 8px, #0000 8px 18px, #8a5a08 18px 20px, #0000 20px), var(--gold);
+}
+.no.quit::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 9px);
+  bottom: 21px;
+  width: 12px;
+  height: 6px;
+  border: 2px solid var(--gold);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.ask .gold {
+  background: var(--gold);
+}
+.ask .gold:hover {
+  background: #ffdf6e;
+}
+.ask .blue {
+  background: var(--cobalt);
+  color: var(--cream);
+}
+.ask .blue:hover {
+  background: #3c41c4;
+}
+.printer {
+  position: relative;
+  width: min(100%, 290px);
+  padding: 8px 12px 0;
+  clip-path: inset(0 -30px -40px);
+  filter: drop-shadow(0 10px 14px #2a0d3366);
+}
+.printer::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 15px;
+  border-radius: 8px;
+  background: #2a0d33;
+  box-shadow:
+    inset 0 -4px 6px #0009,
+    inset 0 1px 0 #fff3;
+}
+.slip {
+  padding: 20px 20px 28px;
+  background: linear-gradient(#bfa982, var(--cream) 26px);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.3;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+  animation: print 1.9s steps(12) 0.35s both;
+}
+.slip .what {
+  font: 400 38px/1.1 var(--title);
+  margin-bottom: 8px;
+}
+.slip .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  border-bottom: 1.5px dashed #1b1f6b40;
+}
+.slip .when {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.later {
+  margin-top: 6px;
+  animation: later 0.4s 2.2s both;
+}
+@keyframes print {
+  from {
+    transform: translateY(-104%);
+  }
+}
+@keyframes later {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 .pick {
   width: min(100%, 330px);
   transition:
@@ -723,6 +834,10 @@ h1 {
 .chosen .pick.me:hover {
   opacity: 1;
   background: var(--gold);
+}
+.chosen .blue.me,
+.chosen .blue.me:hover {
+  background: var(--cobalt);
 }
 .hold {
   width: min(74vw, 300px);
@@ -1012,6 +1127,7 @@ html:not(.js) :is(.touch, .do, .clock, #hint, #reason) {
     <div class="go"><a class="btn" href="#letter">Read your paragraph</a><button class="btn" id="play" type="button">Play the animation</button></div>
   </div>
 </header>
+<button class="btn" id="follow" type="button">Play the animation</button>
 
 <main>
 <section class="letter" id="letter">
@@ -1126,26 +1242,97 @@ html:not(.js) :is(.touch, .do, .clock, #hint, #reason) {
 {
   /* ---------------------------------------------------------------- things you may want to change */
   const NEW_YEAR = new Date(2027, 0, 1); // midnight, on the clock of whoever is reading
-  const MY_WHATSAPP = ''; // your number with the country code, digits only. leave it empty and she picks your chat herself
-  /* what the page asks after she says yes. tag is how the answer is named in the message you receive */
+  const MY_WHATSAPP = '256778632598'; // your number with the country code, digits only. leave it empty and she picks your chat herself
+  /* what the page says each time she goes for No. the button runs away on every line and stands still on the last one, so an honest no always works */
+  const LIKE_RUNS = [
+    'Are you sure?',
+    'Are you really sure?',
+    'Oops. The wind took it.',
+    'Sure sure?',
+    'Even the wind is on my side.',
+    "Okay, it's tired now. If it's really a no, you can press it.",
+  ];
+  const US = {
+    tag: 'Would we work in a relationship?',
+    ask: "Do you think we'd work in a relationship?",
+    note: 'Answer with your heart. The buttons are nervous.',
+    runs: [
+      'Are you sure?',
+      'Did you mean the yellow one?',
+      "Are you sure you're sure?",
+      "It's running. It knows.",
+      'Final answer? Are you sure?',
+      "Okay, it's out of breath. If it's really a no, you can press it.",
+    ],
+  };
+  /* the receipt she gets for her yes */
+  const RECEIPT = [
+    ['1 yes', 'received'],
+    ['Paid with', 'one smile'],
+    ['Refunds', 'no'],
+    ['Returns', 'also no'],
+  ];
+  /* the interview. tag is how the answer is named in the message you receive. every option is followed by what the page says back */
   const QUESTIONS = [
     {
       tag: 'Our first date',
       ask: 'What should our first date be?',
-      note: 'I already promised you one. Help me get it right.',
-      options: ['Dinner, just us', 'A long walk and a real talk', 'Music and dancing', 'Surprise me'],
+      note: "Interview time. Be nice, I'm nervous.",
+      options: {
+        'A nature trip': "Yes! I'll carry the snacks. The butterflies are already here.",
+        'Dinner, just us': 'Phones face down. Mine first.',
+        'A long walk and a real talk': 'Good shoes on. We have a lot to catch up on.',
+        'Music and dancing': "I'll practise. Please don't film me.",
+        'Surprise me': 'Dangerous answer. I like it.',
+      },
+      butterflies: 'A nature trip',
+    },
+    {
+      tag: 'If you get too busy again',
+      ask: 'What if I get too busy again?',
+      note: 'This question is a trap. For me.',
+      options: {
+        'Text me anyway': "Deal. Even if it's only a heart.",
+        'Call me at night': 'Alarm set. It has your name on it.',
+        'Come with food and say sorry': 'So the sorry has to taste good. Noted.',
+      },
+    },
+    {
+      tag: 'Would I share my food?',
+      ask: 'Would you share your food with me?',
+      note: 'Think carefully. A lot depends on this.',
+      options: {
+        'Yes, all of it': "Wow. You're rare.",
+        'One bite only': 'One very big bite. Got it.',
+        'Touch my plate and see': "Respect. I'll order my own.",
+      },
+    },
+    {
+      tag: 'Who says good morning first?',
+      ask: 'Who says good morning first?',
+      note: 'There are points for this one.',
+      options: {
+        'You. Always you': 'My thumbs are ready.',
+        'Me, if I wake up first': "Then I'm sleeping with one eye open.",
+        'We race for it': 'Deal. The loser says I miss you.',
+      },
     },
     {
       tag: 'Learn this about me first',
       ask: 'What should I learn about you first?',
       note: 'I want to do this properly.',
-      options: ['What makes me happy', 'My favourite food', 'My biggest dream', 'How I like to be loved'],
+      options: {
+        'What makes me happy': 'My new favourite subject.',
+        'My favourite food': "I'm bringing a notebook and a fork.",
+        'My biggest dream': 'Tell me all of it. I have time now.',
+        'How I like to be loved': "I'll study hard for that one.",
+      },
     },
     {
       tag: 'Do we kinda need each other?',
       ask: 'Last one. Do we kinda need each other?',
       note: 'Think about it. I already did.',
-      options: ['Yes, kinda', 'More than kinda', "Let's find out"],
+      options: { 'Yes, kinda': '', 'More than kinda': '', "Let's find out": '' },
       gentle: "Let's find out",
     },
   ];
@@ -3502,7 +3689,12 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
       done = 0,
       love = 0,
       holding = false,
-      bud = null;
+      bud = null,
+      chased = 0,
+      fans = [],
+      fanAt = 0,
+      floor = 0,
+      flies = [];
     const fit = () => {
       W = el.clientWidth;
       H = el.clientHeight;
@@ -3585,6 +3777,7 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
 
     /* change the page's words, then write the new question by hand */
     const say = async (title, note, fill, cls = '') => {
+      const keys = box.contains(document.activeElement);
       talk.classList.add('off');
       await wait(still ? 0 : 290);
       bud = null;
@@ -3595,42 +3788,38 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
       q._pen && q._pen();
       q.textContent = title;
       fill();
+      if (keys && $('button,a', box)) $('button,a', box).focus({ preventScroll: true });
       keep();
       pose();
       talk.classList.remove('off');
       await write(q, { speed: 1700 });
     };
 
-    /* first: yes, or a No that will not be caught. after a few tries it holds still, so an honest no is always possible */
-    const RUN = [
-      'Oops. The wind took it.',
-      'That button is shy.',
-      "It really doesn't want to be pressed.",
-      'Even the wind is on my side.',
-      "Okay, it's tired now. If it's really a no, you can press it.",
-    ];
-    const first = () => {
+    /* a Yes, and a No that will not be caught. on the last line it stands still, so an honest no is always possible */
+    const ground = () => Math.min(H, innerHeight - el.getBoundingClientRect().top); // the lowest point she can see
+    const duel = (runs, onYes, onNo) => {
       const yes = make('button', 'btn yes', 'Yes'),
         no = make('button', 'btn no', 'No');
       let n = 0,
         tired = 0,
-        sure = false;
+        over = false;
       box.append(yes, no);
       const dodge = (e) => {
-        if (tired) return;
+        if (tired || over) return;
         let x = 0,
           y = 0;
-        aside.textContent = RUN[n++];
-        yes.style.scale = 1 + n * 0.07;
-        if (sound.x) sound.note(TUNE[n] * 0.5, 0.22);
-        if (n === RUN.length) tired = performance.now();
+        aside.textContent = runs[n++];
+        chased++;
+        yes.style.scale = 1 + n * 0.06;
+        if (sound.x) sound.note(TUNE[n % TUNE.length] * 0.5, 0.22);
+        if (n >= runs.length) tired = performance.now();
         else {
           const a = el.getBoundingClientRect(),
             [hx, hy] = place(no),
             w = no.offsetWidth,
             h = no.offsetHeight,
             top = Math.max(64, 56 - a.top),
-            low = Math.max(top, Math.min(H - h - 30, innerHeight - a.top - h - 44)),
+            low = Math.max(top, ground() - h - 40),
             px = e.clientX - a.left,
             py = e.clientY - a.top;
           const walls = [q, aside, yes].map((z) => {
@@ -3658,33 +3847,136 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
       });
       no.addEventListener('pointerdown', dodge);
       no.addEventListener('click', (e) => {
-        if (e.detail && !(tired && performance.now() - tired > 600)) return;
-        if (sure) return;
-        sure = true;
-        ANSWERS['Do you like me?'] = 'No';
-        say('Thank you for being honest', 'No trick this time. The flowers are still yours.', () => {
-          const a = make('a', 'btn', 'Rate my creativity'),
-            b = make('button', 'quiet', 'Go back');
-          a.href = '#reply';
-          b.addEventListener('click', () => {
-            delete ANSWERS['Do you like me?'];
-            say('Do you like me?', 'Be honest. I can take it.', first, 'two');
-          });
-          box.append(a, b);
-        });
+        if (over || (e.detail && !(tired && performance.now() - tired > 600))) return;
+        over = true;
+        onNo();
       });
       yes.addEventListener('click', () => {
-        if (sure) return;
-        sure = true;
-        ANSWERS['Do you like me?'] = 'Yes';
-        aside.textContent = 'I was hoping you would say that.';
-        no.style.opacity = 0;
-        cheer(yes, 26);
-        chord(0, 2, 4);
-        goal = 0.32;
-        next(much, 1100);
+        if (over) return;
+        over = true;
+        onYes(yes, no);
       });
     };
+    const choice = (cls, text, f) => {
+      const b = make('button', cls, text);
+      b.addEventListener('click', () => {
+        if (box.classList.contains('chosen')) return;
+        box.classList.add('chosen');
+        b.classList.add('me');
+        f(b);
+      });
+      box.append(b);
+      return b;
+    };
+    const forget = () => {
+      for (const k in ANSWERS) delete ANSWERS[k];
+    };
+
+    /* first: do you like me? */
+    const first = () =>
+      duel(
+        LIKE_RUNS,
+        async (yes, no) => {
+          forget();
+          ANSWERS['Do you like me?'] = 'Yes';
+          aside.textContent = 'Wait. You pressed Yes?';
+          no.style.opacity = 0;
+          no.style.pointerEvents = 'none';
+          chord(0, 2, 4);
+          goal = 0.24;
+          if (!still) await faint(yes);
+          sure();
+        },
+        () => {
+          forget();
+          chased = 0;
+          ANSWERS['Do you like me?'] = 'No';
+          say('Thank you for being honest', 'No trick this time. The flowers are still yours.', () => {
+            const a = make('a', 'btn', 'Rate my creativity');
+            a.href = '#reply';
+            box.append(a);
+            choice('quiet', 'Go back', () => again('Be honest. I can take it.'));
+          });
+        },
+      );
+    const again = (note) => {
+      forget();
+      say('Do you like me?', note, first, 'two');
+    };
+
+    /* the Yes button can't believe it: a gasp, a wobble, and down it goes */
+    const faint = async (yes) => {
+      const y = Math.max(90, ground() - place(yes)[1] - yes.offsetHeight - 30) / (parseFloat(yes.style.scale) || 1);
+      yes.style.pointerEvents = 'none';
+      setTimeout(() => {
+        yes.textContent = 'Yes?!';
+      }, 240);
+      [5, 3, 2, 0].forEach((k, i) => sound.note(TUNE[k], 0.26, 1.32 + i * 0.1));
+      yes.animate(
+        [
+          { transform: 'none' },
+          { transform: 'scale(1.2,.84)', offset: 0.08 },
+          { transform: 'translateY(-20px) scale(.9,1.16)', offset: 0.17 },
+          { transform: 'rotate(-10deg)', offset: 0.27 },
+          { transform: 'rotate(9deg)', offset: 0.36 },
+          { transform: 'rotate(-7deg)', offset: 0.45 },
+          { transform: 'rotate(5deg)', offset: 0.54, easing: 'cubic-bezier(.6,0,1,.7)' },
+          { transform: `translateY(${y}px) rotate(170deg)`, offset: 0.74, easing: 'cubic-bezier(0,.4,.5,1)' },
+          { transform: `translateY(${y - 46}px) rotate(186deg)`, offset: 0.86, easing: 'cubic-bezier(.5,0,1,.6)' },
+          { transform: `translateY(${y}px) rotate(176deg)`, offset: 1 },
+        ],
+        { duration: 2300, fill: 'forwards' },
+      );
+      await wait(1700);
+      yes.textContent = 'x_x';
+      sound.boom(0.22);
+      cheer(yes, 26);
+      aside.textContent = 'Sorry. The button fainted.';
+      await wait(2100);
+    };
+    const sure = () =>
+      say('Are you sure?', 'The button fainted, so I have to ask again.', () => {
+        choice('btn yes', "Yes, I'm sure", () => {
+          chord(1, 3);
+          surer();
+        });
+        choice('quiet', 'I slipped', () => again('Okay, take two. Be honest.'));
+      });
+    const surer = () =>
+      say('Sure sure?', 'Last check. I removed the wrong answers.', () =>
+        [
+          ['gold', 'Yes'],
+          ['', 'Also yes'],
+          ['blue', 'Yes, but in blue'],
+        ].forEach(([c, text]) =>
+          choice('btn pick ' + c, text, (b) => {
+            cheer(b, 16);
+            chord(2, 4);
+            goal = 0.3;
+            next(receipt, 650);
+          }),
+        ),
+      );
+    const receipt = () =>
+      say("It's official", 'Printing your receipt.', () => {
+        const printer = make('div', 'printer'),
+          slip = make('div', 'slip');
+        slip.append(make('p', 'what', 'Receipt'));
+        for (const [a, b] of RECEIPT) {
+          const r = make('p', 'row');
+          r.append(make('span', '', a), ' ', make('b', '', b));
+          slip.append(r);
+        }
+        slip.append(make('p', 'when', new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })));
+        printer.append(slip);
+        box.append(printer);
+        ANSWERS['Do you like me?'] = 'Yes. I have the receipt.';
+        choice('btn later', 'Keep going', much);
+        if (!still) for (let i = 0; i < 12; i++) sound.note(150 + (i % 2) * 22, 0.1, 0.4 + i * 0.15);
+        next(() => {
+          if (slip.isConnected) aside.textContent = "Keep it safe. I'm keeping my copy.";
+        }, 2300);
+      });
 
     /* then: how much? she holds the flower and it grows for as long as she means it */
     const LEVELS = [
@@ -3717,8 +4009,8 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
           aside.textContent = "Noted. I'm keeping that.";
           cheer(b, 30);
           chord(2, 4, 5);
-          goal = 0.46;
-          next(() => step(0), 1500);
+          goal = 0.38;
+          next(us, 1500);
         };
         const timer = setInterval(() => {
           if (!b.isConnected || over) return clearInterval(timer);
@@ -3757,31 +4049,77 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
         b.addEventListener('contextmenu', (e) => e.preventDefault());
       });
 
-    /* deeper: the questions from the top of this script, one by one */
+    /* would we work? on a yes the No button packs its suitcase and leaves, and the garden cheers */
+    const us = () =>
+      say(
+        US.ask,
+        US.note,
+        () =>
+          duel(
+            US.runs,
+            (yes, no) => {
+              ANSWERS[US.tag] = 'Yes';
+              goal = 0.46;
+              aside.textContent = 'The No button just resigned.';
+              cheer(yes, 26);
+              chord(0, 2, 4, 5, 8);
+              quit(no);
+              party();
+              setTimeout(() => step(0), 4000);
+            },
+            () => {
+              ANSWERS[US.tag] = 'No';
+              goal = 0.46;
+              say('Thank you for being honest', "No pressure at all. Let's start with one good date.", () =>
+                choice('btn', 'Okay, the date', () => step(0)),
+              );
+            },
+          ),
+        'two',
+      );
+    const quit = (no) => {
+      no.classList.add('quit');
+      no.textContent = 'I quit';
+      no.style.rotate = '0deg';
+      no.style.pointerEvents = 'none';
+      const [hx, hy] = place(no),
+        x = Math.max(50, W / 2 - 230),
+        y = Math.min(hy + 92, ground() - 150),
+        far = W - x + 60,
+        n = Math.round(clamp(far / 34, 8, 30));
+      no.style.translate = `${x - hx}px ${y - hy}px`;
+      if (still) return;
+      no.animate(
+        Array.from({ length: n + 1 }, (_, i) => ({
+          transform: `translate(${(far * i) / n}px,${i % 2 ? -10 : 0}px) rotate(${i % 2 ? 7 : -6}deg)`,
+        })),
+        { duration: clamp(far * 4.2, 2400, 3200), delay: 1000, fill: 'forwards' },
+      );
+    };
+
+    /* the interview: the questions from the top of this script, one by one */
     const step = (i) => {
       const Q = QUESTIONS[i];
       if (!Q) return finish();
       say(Q.ask, Q.note, () =>
-        Q.options.forEach((o) => {
-          const b = make('button', 'btn pick', o);
-          b.addEventListener('click', () => {
-            if (box.classList.contains('chosen')) return;
-            box.classList.add('chosen');
-            b.classList.add('me');
+        Object.entries(Q.options).forEach(([o, back]) =>
+          choice('btn pick', o, (b) => {
             ANSWERS[Q.tag] = o;
             cheer(b, 16);
-            chord(i + 1, i + 3);
+            chord((i % 5) + 1, (i % 5) + 3);
+            if (Q.butterflies === o) release(b);
             goal = lerp(0.46, 0.78, (i + 1) / steps);
-            next(() => step(i + 1), 850);
-          });
-          box.append(b);
-        }),
+            if (back) aside.textContent = back;
+            setTimeout(() => step(i + 1), back ? 1100 + back.length * 36 : 850);
+          }),
+        ),
       );
     };
     const finish = () => {
       const Q = QUESTIONS[steps - 1],
         slow = Q && Q.gentle && ANSWERS[Q.tag] === Q.gentle;
       goal = 1;
+      if (chased && ANSWERS[US.tag] === 'Yes') ANSWERS['Times I chased the No button'] = chased;
       say(
         slow ? "Then let's find out" : 'We kinda need each other',
         slow ? 'Slowly, starting with that date.' : 'Look at the vines. Neither one stands alone.',
@@ -3797,6 +4135,94 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
         chord(0, 2, 4, 5, 8);
         cheer(q, 34);
       }, 2300);
+    };
+
+    /* the garden stands up and does the wave */
+    const party = () => {
+      if (still) return;
+      const n = Math.round(clamp(W / 92, 4, 15)),
+        z = clamp(W / 900, 0.84, 1.2);
+      floor = ground();
+      fanAt = performance.now() / 1000;
+      fans = Array.from({ length: n }, (_, i) => ({
+        x: ((i + 0.5) / n) * W,
+        n: ['flower', 'peony', 'small'][i % 3] + (i & 1 ? '#e0436f' : ''),
+        px: lerp(118, 158, Math.random()) * z,
+      }));
+    };
+    /* butterflies in the colours of the dress, let out by the nature trip */
+    const wing = (a, b) => {
+      const k = document.createElement('canvas'),
+        g = k.getContext('2d'),
+        f = g.createRadialGradient(0, 80, 4, 0, 80, 122);
+      k.width = 120;
+      k.height = 164;
+      f.addColorStop(0, b);
+      f.addColorStop(0.5, a);
+      f.addColorStop(0.86, a);
+      f.addColorStop(1, '#1a1440');
+      g.fillStyle = f;
+      g.beginPath();
+      g.moveTo(1, 82);
+      g.bezierCurveTo(12, 24, 70, -8, 106, 10);
+      g.bezierCurveTo(126, 34, 92, 86, 1, 84);
+      g.bezierCurveTo(56, 84, 98, 106, 78, 140);
+      g.bezierCurveTo(54, 170, 10, 124, 1, 82);
+      g.fill();
+      g.fillStyle = '#fff6e2d0';
+      for (const [x, y, r] of [
+        [96, 22, 5],
+        [82, 13, 3.4],
+        [102, 40, 4.4],
+        [70, 134, 4.4],
+        [56, 145, 3.2],
+      ]) {
+        g.beginPath();
+        g.arc(x, y, r, 0, TAU);
+        g.fill();
+      }
+      return k;
+    };
+    const release = (e) => {
+      if (still) return;
+      const a = el.getBoundingClientRect(),
+        b = e.getBoundingClientRect(),
+        wings = [wing('#f3b51f', '#fff1b8'), wing('#3550e0', '#a8dcff'), wing('#e0436f', '#ffd0de')],
+        now = performance.now() / 1000;
+      flies = Array.from({ length: 13 }, (_, i) => ({
+        k: wings[i % 3],
+        x: b.left - a.left + (b.width * (i + 0.5)) / 13,
+        y: b.top - a.top + b.height / 2,
+        a: -Math.PI * lerp(0.96, 0.04, i / 12) + (Math.random() - 0.5) * 0.3,
+        v: lerp(80, 165, Math.random()),
+        px: lerp(30, 50, Math.random()),
+        at: now + Math.random() * 0.5,
+        ph: Math.random() * TAU,
+      }));
+    };
+    const flutter = (t) => {
+      flies = flies.filter((f) => t - f.at < 4.2);
+      for (const f of flies) {
+        const e = t - f.at;
+        if (e < 0) continue;
+        const z = (f.px / 120) * backOut(e / 0.4) * D,
+          flap = 0.22 + 0.78 * Math.abs(Math.sin(t * 10 + f.ph)),
+          x = f.x + Math.cos(f.a) * f.v * e + Math.sin(e * 3 + f.ph) * 16,
+          y = f.y + Math.sin(f.a) * f.v * e * 0.9 - 20 * e + Math.cos(e * 2.4 + f.ph) * 12;
+        c.globalAlpha = clamp((4.2 - e) / 0.7);
+        for (const s of [-1, 1]) {
+          c.setTransform(1, 0, 0, 1, x * D, y * D);
+          c.rotate(Math.cos(f.a) * 0.7 + Math.sin(t * 2 + f.ph) * 0.2);
+          c.scale(s * flap * z, z);
+          c.drawImage(f.k, 0, -82);
+        }
+        c.scale(1 / flap, 1);
+        c.fillStyle = '#1a1440';
+        c.beginPath();
+        c.ellipse(0, 0, 4, 34, 0, 0, TAU);
+        c.fill();
+      }
+      c.globalAlpha = 1;
     };
 
     const tick = (t, dt) => {
@@ -3831,6 +4257,25 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
         }
         stamp(c, 1, m, x * D, y * D, turn, z);
       }
+      if (fans.length) {
+        const e = t - fanAt;
+        fans.forEach((f, i) => {
+          const up = backOut((e - i * 0.05) / 0.5) * (1 - smooth(3.4, 3.9, e)),
+            beat = e * 6 - i * 0.7;
+          if (up > 0)
+            stamp(
+              c,
+              1,
+              piece(f.n, f.px * D),
+              f.x * D,
+              (floor + f.px * 0.55 - up * f.px * 0.95 - Math.abs(Math.sin(beat)) * 34 * up) * D,
+              Math.sin(beat) * 0.22,
+              1,
+            );
+        });
+        if (e > 4) fans = [];
+      }
+      if (flies.length) flutter(t);
       if (!still) {
         petals.fill(W, H * 0.6);
         petals.step(dt, t, W, H);
@@ -3866,7 +4311,8 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
       const d = JSON.parse(localStorage.getItem('reply') || '{}');
       words.value = d.words || '';
       stars = d.stars || 0;
-      Object.assign(ANSWERS, d.answers);
+      for (const k of ['Do you like me?', 'How much?', US.tag, ...QUESTIONS.map((q) => q.tag), 'Times I chased the No button'])
+        if (d.answers && d.answers[k]) ANSWERS[k] = d.answers[k];
     } catch (e) {} // her draft waits for her if she leaves and comes back
     const text = () => {
       const a = Object.entries(ANSWERS).map(([k, v]) => k + (/\?$/.test(k) ? ' ' : ': ') + v),
@@ -4503,6 +4949,16 @@ float fbm(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
     safely('ask', ask);
     safely('reply', reply);
     safely('night', night);
+    /* where animations are switched off, the play button follows her down the page until she presses it */
+    $('#follow').addEventListener('click', () => {
+      const here =
+          $$('.letter,.petals,.portrait,.ask,.turn,.night').find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4) ||
+          $('.night'),
+        top = here.getBoundingClientRect().top;
+      play();
+      scrollBy({ top: here.getBoundingClientRect().top - top, behavior: 'instant' }); // stay on the same spot while the parts above change size
+    });
+    new IntersectionObserver((e) => root.classList.toggle('past', !e[e.length - 1].isIntersecting)).observe($('.garden'));
   });
 }
 </script>
